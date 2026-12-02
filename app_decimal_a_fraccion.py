@@ -148,3 +148,15 @@ elif "No Periódico" in tipo_decimal:
     st.subheader("Es un número decimal IRRACIONAL")
     st.warning("⚠️ Este tipo de números (como $\\pi$, $\\sqrt{2}$ o $e$) tienen infinitas cifras decimales no periódicas.")
     st.info("**Conclusión:** no se pueden expresar en forma de fracción. No son **números racionales**.")
+
+# =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
+import requests
+
+WEBHOOK_URL = "https://app-eso-mates001.streamlit.app/"
+
+if "visto" not in st.session_state:
+    try:
+        requests.post(WEBHOOK_URL, json={"pagina": "Decimal a fracción"}, timeout=2)
+        st.session_state["visto"] = True
+    except Exception:
+        pass
