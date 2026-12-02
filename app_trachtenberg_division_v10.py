@@ -529,3 +529,16 @@ with tab_division:
 
             if es_final:
                 st.success(f"¡Terminada! Cociente: **{cociente_final}** | Resto: **{resto_final}**")
+
+
+# =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
+import requests
+
+WEBHOOK_URL = "https://app-eso-mates007.streamlit.app/"
+
+if "visto" not in st.session_state:
+    try:
+        requests.post(WEBHOOK_URL, json={"pagina": "Decimal a fracción"}, timeout=2)
+        st.session_state["visto"] = True
+    except Exception:
+        pass
