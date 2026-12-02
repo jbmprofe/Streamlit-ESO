@@ -169,3 +169,16 @@ st.dataframe(
     use_container_width=True,
     hide_index=True
 )
+
+
+# =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
+import requests
+
+WEBHOOK_URL = "https://app-eso-mates005.streamlit.app/"
+
+if "visto" not in st.session_state:
+    try:
+        requests.post(WEBHOOK_URL, json={"pagina": "Decimal a fracción"}, timeout=2)
+        st.session_state["visto"] = True
+    except Exception:
+        pass
