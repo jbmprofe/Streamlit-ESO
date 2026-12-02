@@ -130,3 +130,16 @@ ax.set_ylim(min(all_y) - margin, max(all_y) + margin)
 
 # Mostrar la gráfica en Streamlit
 st.pyplot(fig)
+
+
+# =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
+import requests
+
+WEBHOOK_URL = "https://app-eso-mates004.streamlit.app/"
+
+if "visto" not in st.session_state:
+    try:
+        requests.post(WEBHOOK_URL, json={"pagina": "Decimal a fracción"}, timeout=2)
+        st.session_state["visto"] = True
+    except Exception:
+        pass
