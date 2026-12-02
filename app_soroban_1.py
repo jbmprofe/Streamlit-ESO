@@ -113,7 +113,7 @@ WEBHOOK_URL = "https://app-eso-mates006.streamlit.app/"
 
 if "visto" not in st.session_state:
     try:
-        requests.post(WEBHOOK_URL, json={"pagina": "Decimal a fracción"}, timeout=2)
+        requests.post(WEBHOOK_URL, json={"pagina": "Soroban 1 (lectura y escritura)"}, timeout=2)
         st.session_state["visto"] = True
     except Exception:
         pass
