@@ -178,6 +178,18 @@ def descomponer_y_mostrar(numerador, denominador):
 
     # Mostrar la gráfica
     fig = generar_grafico_equivalencia(num_orig, den_orig, fracciones_unitarias)
+
+    # =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
+import requests
+
+WEBHOOK_URL = "https://app-eso-mates002.streamlit.app/"
+
+if "visto" not in st.session_state:
+    try:
+        requests.post(WEBHOOK_URL, json={"pagina": "Decimal a fracción"}, timeout=2)
+        st.session_state["visto"] = True
+    except Exception:
+        pass
     st.pyplot(fig)
 
 
