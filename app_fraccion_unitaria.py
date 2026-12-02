@@ -179,6 +179,10 @@ def descomponer_y_mostrar(numerador, denominador):
     # Mostrar la gráfica
     fig = generar_grafico_equivalencia(num_orig, den_orig, fracciones_unitarias)
 
+# --- Ejecución de la app ---
+descomponer_y_mostrar(numerador_in, denominador_in)
+
+
     # =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
 import requests
 
@@ -186,12 +190,9 @@ WEBHOOK_URL = "https://app-eso-mates002.streamlit.app/"
 
 if "visto" not in st.session_state:
     try:
-        requests.post(WEBHOOK_URL, json={"pagina": "Fracción unitaria"}, timeout=2)
+        requests.post(WEBHOOK_URL, json={"pagina": "Fracción unitaria"}, timeout=10)
         st.session_state["visto"] = True
     except Exception:
         pass
     st.pyplot(fig)
 
-
-# --- Ejecución de la app ---
-descomponer_y_mostrar(numerador_in, denominador_in)
