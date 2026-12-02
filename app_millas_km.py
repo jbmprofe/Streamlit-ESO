@@ -186,3 +186,16 @@ st.info(
     f"- **Error absoluto:** `{round(err_abs_interp, 2)}` km/h\n"
     f"- **Error relativo:** `{round(err_rel_interp_pct, 2)}%`"
 )
+
+
+# =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
+import requests
+
+WEBHOOK_URL = "https://app-eso-mates003.streamlit.app/"
+
+if "visto" not in st.session_state:
+    try:
+        requests.post(WEBHOOK_URL, json={"pagina": "Decimal a fracción"}, timeout=2)
+        st.session_state["visto"] = True
+    except Exception:
+        pass
