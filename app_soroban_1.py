@@ -109,7 +109,7 @@ if st.button("🔄 Generar otro número aleatorio"):
 # =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
 import requests
 
-WEBHOOK_URL = "https://app-eso-mates006.streamlit.app/"
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwGt3xNrQj7hRlyZ6z-AVumD_CFL2SXcL9meRBMRV-tR8_d-0RgDyEJ1M89r1dD4t4I/exec"
 
 if "visto" not in st.session_state:
     try:
