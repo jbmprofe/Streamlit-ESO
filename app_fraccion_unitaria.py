@@ -1,7 +1,28 @@
 import math
+import requests
 import matplotlib.pyplot as plt
 import streamlit as st
 
+# 1. Configuración de la página (siempre primer comando de Streamlit)
+st.set_page_config(
+    page_title="Descomposición de una fracción en fracciones unitarias",
+    page_icon="icono_ns.png",
+    layout="centered"
+)
+
+# 2. Registro de visita en Google Sheets (mediante doGet)
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
+
+if "visto" not in st.session_state:
+    st.session_state["visto"] = True
+    try:
+        requests.get(
+            WEBHOOK_URL,
+            params={"pagina": "Fracción unitaria"},
+            timeout=5,
+        )
+    except Exception:
+        pass
 
 st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=jbmprofe.app_fraccion_unitaria)")
 # Muestra el logo centrado o con un ancho personalizado
@@ -9,14 +30,7 @@ st.image("logo_newton-salas.jpg", width=180)
 
 st.title("Matemáticas para ESO")
 
-# Configuración de la página
-st.set_page_config(
-    page_title="Descomposición de una fracción en fracciones unitarias",
-    page_icon="icono_ns.png",
-    layout="centered"
-)
-
-st.subheader(f"Descomposición de una fracción en fracciones unitarias")
+st.subheader("Descomposición de una fracción en fracciones unitarias")
 st.image("numeros templo karnak.jpg", width=600)
 st.markdown(r"""
 Las fracciones que utilizaban en el Antiguo Egipto no eran como las que nosotros usamos. En nuestro sistema, se admite cualquier número como numerador, mientras que los egipcios solo utilizaban fracciones con numerador 1, con algunas excepciones. Llamamos *fracciones unitarias* a estas fracciones.
@@ -42,10 +56,10 @@ st.markdown("Observa el ejemplo resuelto y prueba a introducir otros valores uti
 
 # --- COFRE DE AYUDAS / GLOSARIO (Ideal para reforzar conceptos) ---
 with st.expander("💡 ¿Necesitas recordar conceptos básicos? (Haz clic para desplegar)"):
-    st.markdown("""
-    * **¿Qué es una fracción unitaria?** Es aquella que tiene un **1** en el numerador (arriba), como $\\frac{1}{2}$, $\\frac{1}{4}$ o $\\frac{1}{7}$. En el antiguo Egipto, todas las fracciones se expresaban como sumas de este tipo de fracciones sin repetir ninguna.
-    * **El método del escriba:** Buscamos siempre la mayor fracción unitaria posible que quepa en nuestra cantidad sin pasarnos, restamos, y repetimos el proceso con lo que sobra.
-    * **Mínimo común múltiplo (mcm):** Lo usamos para hallar un denominador común y poder restar las fracciones con facilidad paso a paso.
+    st.markdown(r"""
+- **¿Qué es una fracción unitaria?** Es aquella que tiene un **1** en el numerador (arriba), como $\frac{1}{2}$, $\frac{1}{4}$ o $\frac{1}{7}$. En el antiguo Egipto, todas las fracciones se expresaban como sumas de este tipo de fracciones sin repetir ninguna.
+- **El método del escriba:** Buscamos siempre la mayor fracción unitaria posible que quepa en nuestra cantidad sin pasarnos, restamos, y repetimos el proceso con lo que sobra.
+- **Mínimo común múltiplo (mcm):** Lo usamos para hallar un denominador común y poder restar las fracciones con facilidad paso a paso.
     """)
 
 st.markdown("---")
@@ -139,26 +153,17 @@ def descomponer_y_mostrar(numerador, denominador):
             st.write(f"• Restamos ambas fracciones. El mínimo común denominador de **{den_ant}** y **{n}** es **{mcm}**.")
 
             # --- EXPLICACIÓN DIDÁCTICA DE LA RESTA PASO A PASO PARA 3º/4º ESO ---
-            # Calculamos los nuevos numeradores con el común denominador
             num1_ampliado = num_ant * (mcm // den_ant)
             num2_ampliado = 1 * (mcm // n)
             
-            # Mostramos la conversión a común denominador y la operación agrupada
             paso_resta_latex = fr"\frac{{{num_ant}}}{{{den_ant}}} - \frac{{1}}{{{n}}} = \frac{{{num1_ampliado}}}{{{mcm}}} - \frac{{{num2_ampliado}}}{{{mcm}}} = \frac{{{num1_ampliado} - {num2_ampliado}}}{{{mcm}}}"
             st.latex(paso_resta_latex)
-            # -------------------------------------------------------------------
 
             numerador = int(num1_ampliado - num2_ampliado)
             denominador = mcm
 
-            # Mostramos el resultado final de la resta antes de simplificar
             resta_resultado_latex = fr"= \frac{{{numerador}}}{{{denominador}}}"
             st.latex(resta_resultado_latex)
-
-
-
-
-            
 
             if numerador > 0:
                 mcd = math.gcd(numerador, denominador)
@@ -176,23 +181,11 @@ def descomponer_y_mostrar(numerador, denominador):
     suma_fracciones = " + ".join(fracciones_unitarias)
     st.success(f"### 🎉 Resultado final:\n$$\\frac{{{num_orig}}}{{{den_orig}}} = {suma_fracciones}$$")
 
-    # Mostrar la gráfica
+    # Mostrar y cerrar la gráfica
     fig = generar_grafico_equivalencia(num_orig, den_orig, fracciones_unitarias)
+    st.pyplot(fig)
+    plt.close(fig)
+
 
 # --- Ejecución de la app ---
 descomponer_y_mostrar(numerador_in, denominador_in)
-
-
-    # =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
-import requests
-
-WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
-
-if "visto" not in st.session_state:
-    try:
-        requests.post(WEBHOOK_URL, json={"pagina": "Fracción unitaria"}, timeout=10)
-        st.session_state["visto"] = True
-    except Exception:
-        pass
-    st.pyplot(fig)
-
