@@ -152,7 +152,7 @@ elif "No Periódico" in tipo_decimal:
 # =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
 import requests
 
-WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwGt3xNrQj7hRlyZ6z-AVumD_CFL2SXcL9meRBMRV-tR8_d-0RgDyEJ1M89r1dD4t4I/exec"
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
 
 if "visto" not in st.session_state:
     try:
