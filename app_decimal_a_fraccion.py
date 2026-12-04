@@ -1,19 +1,33 @@
+import requests
 import streamlit as st
 from fractions import Fraction
 
+# 1. Configuración de página (siempre debe ser el primer comando de Streamlit)
+st.set_page_config(
+    page_title="Paso de Decimal a Fracción",
+    page_icon="🔢",
+    layout="centered"
+)
+
+# 2. Registro de visita en Google Sheets (mediante doGet)
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
+
+if "visto" not in st.session_state:
+    st.session_state["visto"] = True
+    try:
+        requests.get(
+            WEBHOOK_URL,
+            params={"pagina": "Decimal a fracción"},
+            timeout=5,
+        )
+    except Exception:
+        pass
 
 st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=jbmprofe.app_decimal_a_fraccion.py)")
 # Muestra el logo centrado o con un ancho personalizado
 st.image("logo_newton-salas.jpg", width=180)
 
 st.title("Matemáticas para ESO")
-
-# Configuración de página
-st.set_page_config(
-    page_title="Paso de Decimal a Fracción",
-    page_icon="🔢",
-    layout="centered"
-)
 
 st.title(":blue[Generador de Fracción Generatriz]")
 st.markdown("### Convierte cualquier número decimal a su fracción generatriz paso a paso.")
@@ -144,19 +158,7 @@ elif "Mixto" in tipo_decimal:
             st.error("Por favor, introduce cifras numéricas válidas.")
 
 # --- CASO 4: NO PERIÓDICO ---
-elif "No Periódico" in tipo_decimal:
+elif "No periódico" in tipo_decimal:
     st.subheader("Es un número decimal IRRACIONAL")
     st.warning("⚠️ Este tipo de números (como $\\pi$, $\\sqrt{2}$ o $e$) tienen infinitas cifras decimales no periódicas.")
     st.info("**Conclusión:** no se pueden expresar en forma de fracción. No son **números racionales**.")
-
-# =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
-import requests
-
-WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
-
-if "visto" not in st.session_state:
-    try:
-        requests.post(WEBHOOK_URL, json={"pagina": "Decimal a fracción"}, timeout=10)
-        st.session_state["visto"] = True
-    except Exception:
-        pass
