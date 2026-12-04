@@ -1,6 +1,21 @@
+import requests
 import streamlit as st
 import numpy as np
 import matplotlib.pyplot as plt
+
+# Registro de visita en Google Sheets (mediante doGet)
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
+
+if "visto" not in st.session_state:
+    st.session_state["visto"] = True
+    try:
+        requests.get(
+            WEBHOOK_URL,
+            params={"pagina": "Espiral de Teodoro"},
+            timeout=5,
+        )
+    except Exception:
+        pass
 
 st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=app_espiral_teodoro)")
 # Muestra el logo centrado o con un ancho personalizado
@@ -15,16 +30,16 @@ with st.expander("📖 Explicación teórica: ¿Qué es la Espiral de Teodoro?")
     st.subheader("1. ¿Cómo se construye?")
     st.markdown("""
     La espiral se forma dibujando triángulos rectángulos encadenados paso a paso mediante el **teorema de Pitágoras**:
-    * **Primer triángulo ($\\sqrt{2}$):** Se parte de dos catetos que miden exactamente **1 unidad**. Su hipotenusa mide $\\sqrt{1^2 + 1^2} = \\mathbf{\\sqrt{2}}$. 
-    * **Segundo triángulo ($\\sqrt{3}$):** Se toma la hipotenusa anterior ($\\sqrt{2}$) como base y se le añade un nuevo cateto perpendicular de **1 unidad**. La nueva hipotenusa mide $\\sqrt{(\\sqrt{2})^2 + 1^2} = \\mathbf{\\sqrt{3}}$.
-    * **Siguientes triángulos:** El proceso se repite indefinidamente, añadiendo siempre un cateto exterior de longitud **1** para obtener $\\sqrt{4}$ (que es 2), $\\sqrt{5}$, $\\sqrt{6}$, etc.
+- **Primer triángulo ($\\sqrt{2}$):** Se parte de dos catetos que miden exactamente **1 unidad**. Su hipotenusa mide $\\sqrt{1^2 + 1^2} = \\mathbf{\\sqrt{2}}$. 
+- **Segundo triángulo ($\\sqrt{3}$):** Se toma la hipotenusa anterior ($\\sqrt{2}$) como base y se le añade un nuevo cateto perpendicular de **1 unidad**. La nueva hipotenusa mide $\\sqrt{(\\sqrt{2})^2 + 1^2} = \\mathbf{\\sqrt{3}}$.
+- **Siguientes triángulos:** El proceso se repite indefinidamente, añadiendo siempre un cateto exterior de longitud **1** para obtener $\\sqrt{4}$ (que es 2), $\\sqrt{5}$, $\\sqrt{6}$, etc.
     """)
     
     st.subheader("2. ¿Cómo nos ayuda a ver los números irracionales?")
     st.markdown("""
     Los números irracionales como $\\sqrt{2}$ o $\\sqrt{5}$ tienen infinitos decimales no periódicos, lo que dificulta imaginarlos. La espiral resuelve este problema porque:
-    * **Mide con precisión exacta:** Aunque no podamos escribir todos sus decimales, la longitud física de cada hipotenusa en el dibujo representa el valor real y exacto del número.
-    * **Visualiza el crecimiento:** Permite ver cómo aumentan las magnitudes de manera geométrica y cómo el ritmo de crecimiento de las raíces se va suavizando poco a poco.
+- **Mide con precisión exacta:** Aunque no podamos escribir todos sus decimales, la longitud física de cada hipotenusa en el dibujo representa el valor real y exacto del número.
+- **Visualiza el crecimiento:** Permite ver cómo aumentan las magnitudes de manera geométrica y cómo el ritmo de crecimiento de las raíces se va suavizando poco a poco.
     """)
     
     st.info("💡 **Idea clave:** No necesitamos conocer los decimales infinitos para dibujar o comprender el tamaño real de un número irracional; basta con aplicar el teorema de Pitágoras paso a paso.")
@@ -130,16 +145,4 @@ ax.set_ylim(min(all_y) - margin, max(all_y) + margin)
 
 # Mostrar la gráfica en Streamlit
 st.pyplot(fig)
-
-
-# =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
-import requests
-
-WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
-
-if "visto" not in st.session_state:
-    try:
-        requests.post(WEBHOOK_URL, json={"pagina": "Espiral de Teodoro"}, timeout=10)
-        st.session_state["visto"] = True
-    except Exception:
-        pass
+plt.close(fig)
