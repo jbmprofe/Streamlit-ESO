@@ -1,10 +1,25 @@
 import random
+import requests
 import streamlit as st
 
-# Configuración de la página
+# 1. Configuración de la página (siempre primer comando de Streamlit)
 st.set_page_config(
     page_title="Práctica con Soroban", page_icon="🧮", layout="centered"
 )
+
+# 2. Registro de visita en Google Sheets (mediante doGet)
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
+
+if "visto" not in st.session_state:
+    st.session_state["visto"] = True
+    try:
+        requests.get(
+            WEBHOOK_URL,
+            params={"pagina": "Lectura soroban"},
+            timeout=5,
+        )
+    except Exception:
+        pass
 
 st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=app_soroban_1)")
 # Muestra el logo centrado o con un ancho personalizado
@@ -104,16 +119,3 @@ st.markdown("---")
 if st.button("🔄 Generar otro número aleatorio"):
     reiniciar_juego()
     st.rerun()
-
-
-# =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
-import requests
-
-WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
-
-if "visto" not in st.session_state:
-    try:
-        requests.post(WEBHOOK_URL, json={"pagina": "Soroban 1 (lectura y escritura)"}, timeout=10)
-        st.session_state["visto"] = True
-    except Exception:
-        pass
