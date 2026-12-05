@@ -21,6 +21,7 @@ if "visto" not in st.session_state:
     except Exception:
         pass
 
+st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=jbmprofe.app_prod_polinomios_v7.py)")
 st.image("logo_newton-salas.jpg", width=180)
 
 
