@@ -1,6 +1,21 @@
+import requests
 import streamlit as st
 
 st.set_page_config(page_title="Método de división rápida", layout="wide")
+
+# Registro de visita en Google Sheets (mediante doGet)
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
+
+if "visto" not in st.session_state:
+    st.session_state["visto"] = True
+    try:
+        requests.get(
+            WEBHOOK_URL,
+            params={"pagina": "División Trachtenberg"},
+            timeout=5,
+        )
+    except Exception:
+        pass
 
 st.markdown(
     """
@@ -279,9 +294,10 @@ if "txt_divisor" not in st.session_state:
     st.session_state.txt_divisor = "25"
 if "seleccion_anterior" not in st.session_state:
     st.session_state.seleccion_anterior = "Elige un ejemplo o escribe los tuyos"
-    st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=app_trachtenberg_division_v10)")
-    # Muestra el logo centrado o con un ancho personalizado
-    st.image("logo_newton-salas.jpg", width=180)
+
+st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=app_trachtenberg_division_v10)")
+# Muestra el logo centrado o con un ancho personalizado
+st.image("logo_newton-salas.jpg", width=180)
 
 st.markdown("### 🧮 Método sencillo de división")
 
@@ -479,66 +495,4 @@ with tab_division:
                 construir_escalera_texto(
                     dividendo,
                     pasos[: paso_idx - 1],
-                    paso_actual=p_actual,
-                    incluir_resta_actual=False,
-                    mostrar_resto_final=False,
-                ),
-                language=None,
-            )
-        else:
-            if p_actual["cifra_coc"] == 0:
-                paso_2 = (
-                    f"2. **{divisor}** no cabe en **{p_actual['actual']}** (`0 × {divisor} = 0`), por lo tanto, ponemos **0**."
-                )
-            else:
-                paso_2 = (
-                    f"2. El mayor múltiplo de **{divisor}** menor o igual que **{p_actual['actual']}** es: "
-                    f"**{p_actual['max_mult']}**. Ponemos **{p_actual['cifra_coc']}**, el número por el que hemos multiplicado a **{divisor}**, en el cociente."
-                )
-
-            lineas_paso = [
-                f"1. Dividimos **{p_actual['actual']}** entre **{divisor}**.",
-                paso_2,
-                f"3. Restamos: **{p_actual['actual']} − {p_actual['max_mult']} = {p_actual['diferencia']}**.",
-            ]
-            if not p_actual["es_ultimo"]:
-                lineas_paso.append(
-                    f"4. Bajamos **{p_actual['siguiente_digito']}** y formamos "
-                    f"**{str(p_actual['diferencia']) + p_actual['siguiente_digito']}**, que será el siguiente número a dividir."
-                )
-            else:
-                lineas_paso.append(
-                    f"4. No quedan más cifras por bajar. Resto final: **{p_actual['diferencia']}**."
-                )
-
-            with st.container(border=True):
-                st.markdown("  \n".join(lineas_paso))
-
-            st.markdown("**División en marcha:**")
-            es_final = p_actual["es_ultimo"]
-            st.code(
-                construir_escalera_texto(
-                    dividendo,
-                    pasos[: paso_idx - 1],
-                    paso_actual=p_actual,
-                    incluir_resta_actual=True,
-                    mostrar_resto_final=False,
-                ),
-                language=None,
-            )
-
-            if es_final:
-                st.success(f"¡Terminada! Cociente: **{cociente_final}** | Resto: **{resto_final}**")
-
-
-# =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
-import requests
-
-WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
-
-if "visto" not in st.session_state:
-    try:
-        requests.post(WEBHOOK_URL, json={"pagina": "División Trachtenberg"}, timeout=10)
-        st.session_state["visto"] = True
-    except Exception:
-        pass
+                    paso_
