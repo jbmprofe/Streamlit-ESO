@@ -1,20 +1,35 @@
+import requests
 import streamlit as st
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from fractions import Fraction
 
-st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=jbmprofe.app_millas_km)")
-# Muestra el logo centrado o con un ancho personalizado
-st.image("logo_newton-salas.jpg", width=180)
-st.title("Matemáticas para ESO")
-
-# Configuración de la página
+# 1. Configuración de la página (siempre primer comando de Streamlit)
 st.set_page_config(
     page_title="Aproximación de Millas a Kilómetros con Fibonacci",
     page_icon="icono_ns.png",
     layout="wide"
 )
+
+# 2. Registro de visita en Google Sheets (mediante doGet)
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
+
+if "visto" not in st.session_state:
+    st.session_state["visto"] = True
+    try:
+        requests.get(
+            WEBHOOK_URL,
+            params={"pagina": "Fibonacci millas-km"},
+            timeout=5,
+        )
+    except Exception:
+        pass
+
+st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=jbmprofe.app_millas_km)")
+# Muestra el logo centrado o con un ancho personalizado
+st.image("logo_newton-salas.jpg", width=180)
+st.title("Matemáticas para ESO")
 
 st.title("Aproximación de millas a kilómetros mediante la sucesión de Fibonacci")
 st.markdown(
@@ -38,8 +53,8 @@ st.sidebar.header("📚 Recordatorio Teórico")
 st.sidebar.markdown(r"**Error Absoluto ($E_a$)** = $|V_{\text{aproximado}} - V_{\text{real}}|$")
 st.sidebar.markdown(r"**Error Relativo ($E_r$)** = $\frac{E_a}{V_{\text{real}}} \cdot 100\%$")
 st.sidebar.markdown("""
-* **Error Absoluto:** Nos indica la diferencia física real (en la misma unidad, en este caso km).
-* **Error Relativo:** Nos da una idea porcentual de la importancia de ese error. ¡Un error de 1 km no es lo mismo si medimos 2 km que si medimos 1000 km!
+- **Error Absoluto:** Nos indica la diferencia física real (en la misma unidad, en este caso km).
+- **Error Relativo:** Nos da una idea porcentual de la importancia de ese error. ¡Un error de 1 km no es lo mismo si medimos 2 km que si medimos 1000 km!
 """)
 
 # Crear pestañas para organizar la actividad
@@ -62,8 +77,8 @@ with tab1:
     ax.scatter(x_fib, y_fib, color='#1f77b4', s=80, zorder=5, label='Aproximación Fibonacci (Millas, Km)')
 
     # Anotaciones didácticas
-    for i, m_val in enumerate(x_fib[:7]): # Anotar los primeros puntos para que se entienda mejor
-        ax.annotate(f"({m_val}, {y_fib[i]})", (m_val, y_fib[i]), textcoords="offset points", xytext=(10,-5), ha='left', fontsize=9)
+    for i, m_val in enumerate(x_fib[:7]):  # Anotar los primeros puntos para que se entienda mejor
+        ax.annotate(f"({m_val}, {y_fib[i]})", (m_val, y_fib[i]), textcoords="offset points", xytext=(10, -5), ha='left', fontsize=9)
 
     ax.set_xlabel('Distancia en Millas (x)')
     ax.set_ylabel('Distancia en Kilómetros (y)')
@@ -72,6 +87,7 @@ with tab1:
     ax.grid(True, linestyle=':', alpha=0.6)
 
     st.pyplot(fig)
+    plt.close(fig)
 
 with tab2:
     st.header("🔍 Interpolación y Cálculo de Errores a la Carta")
@@ -84,7 +100,8 @@ with tab2:
     serie_filtrada = []
     for x in serie_fib:
         if x not in serie_filtrada or x >= 1:
-            if x == 1 and 1 in serie_filtrada: continue
+            if x == 1 and 1 in serie_filtrada:
+                continue
             serie_filtrada.append(x)
 
     # Buscar intervalo
@@ -114,12 +131,10 @@ with tab2:
                 f"👉 **{f_mayor}** (equivale a {km_mayor} km)")
 
         st.subheader("⚖️ Paso 2: Proporción del intervalo")
-        st.write(f"El valor está a una distancia proporcional de:")
+        st.write("El valor está a una distancia proporcional de:")
         numerador = int(val_usuario - f_menor)
         denominador = int(f_mayor - f_menor)
-        # Creas la fracción y Python la simplifica automáticamente
         fraccion_simplificada = Fraction(numerador, denominador)
-        # Obtienes el nuevo numerador y denominador simplificados
         nuevo_numerador = fraccion_simplificada.numerator
         nuevo_denominador = fraccion_simplificada.denominator
         if nuevo_numerador != numerador:
@@ -132,7 +147,7 @@ with tab2:
         st.subheader("🚗 Paso 3: Estimar el resultado en km")
         st.markdown(f"${km_menor} + {round(fraccion, 3)} \\cdot ({km_mayor} - {km_menor}) = {round(km_estimados, 1)}$ km")
         st.subheader("🎯 Comparación Real")
-        st.success(f"Valor exacto por fórmula (Millas × 1.609):")
+        st.success("Valor exacto por fórmula (Millas × 1.609):")
         st.success(f"**{round(real_km, 2)} km**")
 
     # Sección de evaluación de errores bien destacada
@@ -149,7 +164,6 @@ with tab2:
         st.write("**Desglose de la operación:**")
         Erelativo_real = 100 * round(err_abs_interp, 1) / round(real_km, 1)
         Ereativo_aprox = 100 * round(err_abs_interp, 1) / round(km_estimados, 1)
-        # st.markdown(f"$E_r = \\frac{{{round(err_abs_interp, 1)}}}{{{round(real_km, 1)}}} \\cdot 100 \\simeq {round(err_rel_interp_pct, 1)}\\%$")
         st.markdown(f"$E_r = \\frac{{{round(err_abs_interp, 1)}}}{{{round(real_km, 1)}}} \\cdot 100 \\simeq {round(Erelativo_real, 1)}\\%$")
         st.write("En general, desconocemos el valor real, y se suele tomar el valor estimado para calcular el error relativo ")
         st.write("Puesto que el error absoluto se puede considerar mucho menor que el valor real y que el valor estimado,")
@@ -186,16 +200,3 @@ st.info(
     f"- **Error absoluto:** `{round(err_abs_interp, 2)}` km/h\n"
     f"- **Error relativo:** `{round(err_rel_interp_pct, 2)}%`"
 )
-
-
-# =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
-import requests
-
-WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
-
-if "visto" not in st.session_state:
-    try:
-        requests.post(WEBHOOK_URL, json={"pagina": "Fibonacci - millas a km"}, timeout=10)
-        st.session_state["visto"] = True
-    except Exception:
-        pass
