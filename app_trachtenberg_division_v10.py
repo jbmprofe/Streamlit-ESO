@@ -239,7 +239,6 @@ def construir_escalera_texto(
 
     lineas = [f"Dividendo: {dividendo_espaciado}    |    Cociente: {cociente_actual}", ""]
 
-    # Pasos ya completados (con múltiplo y línea de resta)
     for i, p in enumerate(pasos_anteriores):
         col = p["col_fin"]
         if i > 0:
@@ -251,7 +250,6 @@ def construir_escalera_texto(
         pos_ini_sub = pos_fin_sub - ancho_sub
         lineas.append((" " * max(0, pos_ini_sub)) + ("─" * ancho_sub))
 
-    # Paso en curso: muestra el número a dividir; si ya se comprobó, añade múltiplo y resta
     if paso_actual is not None:
         col = paso_actual["col_fin"]
         if len(pasos_anteriores) > 0:
@@ -296,7 +294,6 @@ if "seleccion_anterior" not in st.session_state:
     st.session_state.seleccion_anterior = "Elige un ejemplo o escribe los tuyos"
 
 st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=app_trachtenberg_division_v10)")
-# Muestra el logo centrado o con un ancho personalizado
 st.image("logo_newton-salas.jpg", width=180)
 
 st.markdown("### 🧮 Método sencillo de división")
@@ -338,7 +335,6 @@ with st.sidebar:
         st.session_state.intento_comprobado = False
         st.rerun()
 
-# --- Pestañas principales ---
 tab_division, tab_como_tabla = st.tabs(["🧮 División paso a paso", "💡 Cómo calcular la tabla"])
 
 with tab_como_tabla:
@@ -403,7 +399,6 @@ with tab_division:
     p_actual = pasos[paso_idx - 1]
     mostrando_explicacion_paso = (not modo_practica) or st.session_state.get("intento_comprobado", False)
 
-    # --- Dos columnas principales (con controles integrados arriba de la zona de trabajo) ---
     col_izq, col_der = st.columns([1.15, 2.25])
 
     if mostrando_explicacion_paso:
@@ -431,7 +426,6 @@ with tab_division:
         )
 
     with col_der:
-        # Fila compacta de navegación + progreso justo encima del paso activo
         col_nav1, col_nav2, col_prog = st.columns([1.25, 1.25, 2.5])
         with col_nav1:
             if st.button("⬅️ Anterior", disabled=(paso_idx <= 1), use_container_width=True, key="btn_paso_anterior"):
@@ -491,8 +485,11 @@ with tab_division:
                     )
 
             st.markdown("**División en marcha:**")
-            st.code(
-                construir_escalera_texto(
-                    dividendo,
-                    pasos[: paso_idx - 1],
-                    paso_
+            escalera_txt = construir_escalera_texto(
+                dividendo,
+                pasos[: paso_idx - 1],
+                p_actual,
+                False,
+                False,
+            )
+            st
