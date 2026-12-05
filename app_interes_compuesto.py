@@ -1,14 +1,29 @@
+import requests
 import streamlit as st
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
 
-# Configuración de la página
+# 1. Configuración de la página (siempre primer comando de Streamlit)
 st.set_page_config(
     page_title="Interés Compuesto - 3º ESO",
     page_icon="📈",
     layout="wide"
 )
+
+# 2. Registro de visita en Google Sheets (mediante doGet)
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
+
+if "visto" not in st.session_state:
+    st.session_state["visto"] = True
+    try:
+        requests.get(
+            WEBHOOK_URL,
+            params={"pagina": "Interés compuesto"},
+            timeout=5,
+        )
+    except Exception:
+        pass
 
 st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=app_interes_compuesto)")
 # Muestra el logo centrado o con un ancho personalizado
@@ -143,42 +158,3 @@ ax.set_ylabel('Cantidad de dinero (€)', fontsize=11)
 
 ax.set_ylim(0, max(capital_evolucion) * 1.15)
 ax.set_xlim(0, n_periodos_totales)
-
-intervalo_ticks = max(1, int(n_periodos_totales / 15))
-ax.set_xticks(np.arange(0, n_periodos_totales + 1, intervalo_ticks))
-
-ax.grid(True, linestyle='--', alpha=0.3)
-ax.legend(loc='upper left', fontsize=10)
-
-st.pyplot(fig)
-
-# ==========================================
-# 4. TABLA RESUMIDA AÑO A AÑO
-# ==========================================
-st.subheader("📋 Resumen año a año")
-
-hitos_anos = np.arange(0, plazo_anos + 1)
-tabla_resumida = pd.DataFrame({
-    'Año transcurrido': hitos_anos,
-    'Dinero en tu cuenta (€)': [round(ci * (iv_periodo ** (m * t)), 2) for t in hitos_anos],
-    'Ganancia acumulada (€)': [round((ci * (iv_periodo ** (m * t))) - ci, 2) for t in hitos_anos]
-})
-
-st.dataframe(
-    tabla_resumida,
-    use_container_width=True,
-    hide_index=True
-)
-
-
-# =============== PARA REGISTRAR VISITAS EN UNA HOJA DE GOOGLE CALC ============================
-import requests
-
-WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
-
-if "visto" not in st.session_state:
-    try:
-        requests.post(WEBHOOK_URL, json={"pagina": "Interés compuesto"}, timeout=10)
-        st.session_state["visto"] = True
-    except Exception:
-        pass
