@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 
 # Registro de visita en Google Sheets (mediante doGet)
 WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyfSY5MFOUImo15ketiKTAwMcuHc_pv0snYK_R7oda2l7CH8xeCG1apRLdSpohxDdgn/exec"
-NOMBRE_APP = "Decimal a fracción"  # ⚠️ Usa el nombre exacto de la pestaña Resumen
+NOMBRE_APP = "Espiral de Teodoro"  # ⚠️ Usa el nombre exacto de la pestaña Resumen
 
 if "visto" not in st.session_state:
     st.session_state["visto"] = True
