@@ -1,21 +1,53 @@
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
+
 
 st.set_page_config(page_title="Método de división rápida", layout="wide")
 
 # Registro de visita en Google Sheets (mediante doGet)
-WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyfSY5MFOUImo15ketiKTAwMcuHc_pv0snYK_R7oda2l7CH8xeCG1apRLdSpohxDdgn/exec"
+NOMBRE_APP = "División Trachtenberg"  # ⚠️ Usa el nombre exacto de la pestaña Resumen
 
 if "visto" not in st.session_state:
     st.session_state["visto"] = True
-    try:
-        requests.get(
-            WEBHOOK_URL,
-            params={"pagina": "División Trachtenberg"},
-            timeout=5,
-        )
-    except Exception:
-        pass
+    components.html(
+        f"""
+        <script>
+        (function() {{
+          const appName = "{NOMBRE_APP}";
+          const storageKey = "visita_registrada_" + appName;
+
+          function enviarVisita() {{
+            if (document.visibilityState !== "visible") return;
+            try {{
+              if (window.top.sessionStorage.getItem(storageKey)) return;
+              window.top.sessionStorage.setItem(storageKey, "1");
+            }} catch (e) {{}}
+
+            fetch("https://ipapi.co/json/")
+              .then(res => res.json())
+              .then(data => {{
+                const lugar = [data.city, data.region, data.country_name].filter(Boolean).join(" - ") || "Desconocida";
+                const url = "{WEBHOOK_URL}?pagina=" + encodeURIComponent(appName) + "&ubicacion=" + encodeURIComponent(lugar);
+                fetch(url, {{ mode: "no-cors" }});
+              }})
+              .catch(() => {{
+                const url = "{WEBHOOK_URL}?pagina=" + encodeURIComponent(appName) + "&ubicacion=No%20detectada";
+                fetch(url, {{ mode: "no-cors" }});
+              }});
+          }}
+
+          if (document.visibilityState === "visible") {{
+            enviarVisita();
+          }} else {{
+            document.addEventListener("visibilitychange", enviarVisita, {{ once: true }});
+          }}
+        }})();
+        </script>
+        """,
+        height=0,
+    )
 
 st.markdown(
     """
