@@ -11,25 +11,44 @@ st.set_page_config(
 )
 
 # 2. Registro de visita en Google Sheets (mediante doGet)
-WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyZiga-w1M82GNm6ZFvdlEvvx2QRz_DryxTLhkXnMiJn-nmxlqUXQ_1ReIIGZzLzv1N/exec"
-NOMBRE_APP = "Paso de decimal a fracción"
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyfSY5MFOUImo15ketiKTAwMcuHc_pv0snYK_R7oda2l7CH8xeCG1apRLdSpohxDdgn/exec"
+NOMBRE_APP = "Decimal a fracción"  # ⚠️ Usa el nombre exacto de la pestaña Resumen
 
 if "visto" not in st.session_state:
     st.session_state["visto"] = True
     components.html(
         f"""
         <script>
-        fetch("https://ipapi.co/json/")
-          .then(res => res.json())
-          .then(data => {{
-            const lugar = [data.city, data.region, data.country_name].filter(Boolean).join(" - ") || "Desconocida";
-            const url = "{WEBHOOK_URL}?pagina=" + encodeURIComponent("{NOMBRE_APP}") + "&ubicacion=" + encodeURIComponent(lugar);
-            fetch(url, {{ mode: "no-cors" }});
-          }})
-          .catch(() => {{
-            const url = "{WEBHOOK_URL}?pagina=" + encodeURIComponent("{NOMBRE_APP}") + "&ubicacion=No%20detectada";
-            fetch(url, {{ mode: "no-cors" }});
-          }});
+        (function() {{
+          const appName = "{NOMBRE_APP}";
+          const storageKey = "visita_registrada_" + appName;
+
+          function enviarVisita() {{
+            if (document.visibilityState !== "visible") return;
+            try {{
+              if (window.top.sessionStorage.getItem(storageKey)) return;
+              window.top.sessionStorage.setItem(storageKey, "1");
+            }} catch (e) {{}}
+
+            fetch("https://ipapi.co/json/")
+              .then(res => res.json())
+              .then(data => {{
+                const lugar = [data.city, data.region, data.country_name].filter(Boolean).join(" - ") || "Desconocida";
+                const url = "{WEBHOOK_URL}?pagina=" + encodeURIComponent(appName) + "&ubicacion=" + encodeURIComponent(lugar);
+                fetch(url, {{ mode: "no-cors" }});
+              }})
+              .catch(() => {{
+                const url = "{WEBHOOK_URL}?pagina=" + encodeURIComponent(appName) + "&ubicacion=No%20detectada";
+                fetch(url, {{ mode: "no-cors" }});
+              }});
+          }}
+
+          if (document.visibilityState === "visible") {{
+            enviarVisita();
+          }} else {{
+            document.addEventListener("visibilitychange", enviarVisita, {{ once: true }});
+          }}
+        }})();
         </script>
         """,
         height=0,
