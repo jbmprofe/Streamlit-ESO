@@ -1,27 +1,39 @@
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
 from fractions import Fraction
 
 # 1. Configuración de página (siempre debe ser el primer comando de Streamlit)
 st.set_page_config(
-    page_title="Paso de Decimal a Fracción",
+    page_title="Paso de decimal a fracción",
     page_icon="🔢",
     layout="centered"
 )
 
 # 2. Registro de visita en Google Sheets (mediante doGet)
-WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw4jFT0xJ7PMeXRC8DUBHTJZWqrP2fE-kA0UrDwbXzd8M3uElZ16fIZOL06nE2pf1gj/exec"
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyZiga-w1M82GNm6ZFvdlEvvx2QRz_DryxTLhkXnMiJn-nmxlqUXQ_1ReIIGZzLzv1N/exec"
+NOMBRE_APP = "Paso de decimal a fracción"
 
 if "visto" not in st.session_state:
     st.session_state["visto"] = True
-    try:
-        requests.get(
-            WEBHOOK_URL,
-            params={"pagina": "Decimal a fracción"},
-            timeout=5,
-        )
-    except Exception:
-        pass
+    components.html(
+        f"""
+        <script>
+        fetch("https://ipapi.co/json/")
+          .then(res => res.json())
+          .then(data => {{
+            const lugar = [data.city, data.region, data.country_name].filter(Boolean).join(" - ") || "Desconocida";
+            const url = "{WEBHOOK_URL}?pagina=" + encodeURIComponent("{NOMBRE_APP}") + "&ubicacion=" + encodeURIComponent(lugar);
+            fetch(url, {{ mode: "no-cors" }});
+          }})
+          .catch(() => {{
+            const url = "{WEBHOOK_URL}?pagina=" + encodeURIComponent("{NOMBRE_APP}") + "&ubicacion=No%20detectada";
+            fetch(url, {{ mode: "no-cors" }});
+          }});
+        </script>
+        """,
+        height=0,
+    )
 
 st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=jbmprofe.app_decimal_a_fraccion.py)")
 # Muestra el logo centrado o con un ancho personalizado
