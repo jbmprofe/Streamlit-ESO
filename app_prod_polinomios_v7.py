@@ -21,12 +21,11 @@ if "visto" not in st.session_state:
     except Exception:
         pass
 
-# Muestra el logo centrado o con un ancho personalizado
 st.image("logo_newton-salas.jpg", width=180)
 
 
 def titulo_nivel_1(texto: str) -> None:
-    """Inserta un cambio de página antes de cada título de nivel 1 (en impresión/PDF y visualmente)."""
+    """Inserta un cambio de página antes de cada título de nivel 1."""
     st.markdown('<div class="salto-pagina-h1"></div>', unsafe_allow_html=True)
     st.title(texto)
 
@@ -34,22 +33,14 @@ def titulo_nivel_1(texto: str) -> None:
 def multiplicar_polinomios_cuadricula(
     fila_p: list[float], col_q: list[float]
 ) -> tuple[list[list[float]], list[float]]:
-    """
-    Multiplica dos polinomios representados de mayor a menor grado (incluyendo ceros).
-    - fila_p: coeficientes de P (1 x m)
-    - col_q:  coeficientes de Q (k x 1), pasada como lista de filas [[c0], [c1], ...]
-    Devuelve la tabla de productos y los coeficientes resultantes de mayor a menor grado.
-    """
     q = [fila[0] for fila in col_q]
     p = fila_p
 
     num_filas = len(q)
     num_cols = len(p)
 
-    # 1. Construir la cuadrícula de productos: celda (i, j) = q[i] * p[j]
     tabla = [[q[i] * p[j] for j in range(num_cols)] for i in range(num_filas)]
 
-    # 2. Sumar las diagonales: todos los elementos de una misma diagonal cumplen i + j = d
     num_diagonales = num_filas + num_cols - 1
     resultado = [0.0] * num_diagonales
 
@@ -61,7 +52,6 @@ def multiplicar_polinomios_cuadricula(
 
 
 def formatear_polinomio(coeffs: list[float]) -> str:
-    """Convierte una lista de coeficientes (de mayor a menor grado) en texto legible."""
     grado_max = len(coeffs) - 1
     terminos = []
 
@@ -72,11 +62,7 @@ def formatear_polinomio(coeffs: list[float]) -> str:
         signo = "-" if c < 0 else "+"
         valor = abs(c)
 
-        if exp == 0 or valor != 1:
-            parte_num = f"{valor:g}"
-        else:
-            parte_num = ""
-
+        parte_num = f"{valor:g}" if (exp == 0 or valor != 1) else ""
         if exp == 0:
             var = ""
         elif exp == 1:
@@ -99,7 +85,6 @@ def formatear_polinomio(coeffs: list[float]) -> str:
 
 
 def etiqueta_termino(grado: int) -> str:
-    """Devuelve la etiqueta legible de un término según su grado."""
     if grado == 0:
         return "1 (grado 0)"
     if grado == 1:
@@ -108,7 +93,6 @@ def etiqueta_termino(grado: int) -> str:
 
 
 def etiqueta_coeficiente_grado(grado: int, es_mayor: bool) -> str:
-    """Etiqueta amigable para ESO indicando el grado del coeficiente resultante."""
     if es_mayor:
         if grado == 0:
             return "coeficiente del término independiente (grado 0, esquina superior)"
@@ -123,7 +107,6 @@ def etiqueta_coeficiente_grado(grado: int, es_mayor: bool) -> str:
 
 
 def formatear_numero(num: float) -> str:
-    """Formatea un número sin decimales innecesarios (ej. 2.0 -> 2)."""
     if abs(num - round(num)) < 1e-9:
         return str(int(round(num)))
     return f"{num:g}"
@@ -132,11 +115,6 @@ def formatear_numero(num: float) -> str:
 def obtener_sumas_diagonales(
     tabla: list[list[float]],
 ) -> list[tuple[int, list[float], float]]:
-    """
-    Devuelve para cada diagonal d = i + j (de menor a mayor d, lo que corresponde
-    de mayor a menor grado del polinomio producto):
-    (grado_resultante, valores_en_diagonal, suma_total)
-    """
     num_filas = len(tabla)
     num_cols = len(tabla[0])
     grado_max = (num_filas - 1) + (num_cols - 1)
@@ -157,7 +135,6 @@ def obtener_sumas_diagonales(
 
 
 def formatear_expresion_suma(valores: list[float], suma: float) -> str:
-    """Construye una cadena tipo '0 + 1 = 1' o '2' si solo hay un elemento."""
     partes_texto = []
     for idx, val in enumerate(valores):
         texto_val = formatear_numero(val)
@@ -177,7 +154,6 @@ def formatear_expresion_suma(valores: list[float], suma: float) -> str:
 
 
 def parsear_coeficientes(texto: str) -> list[float]:
-    """Convierte una cadena separada por comas en una lista de floats."""
     partes = [parte.strip() for parte in texto.split(",") if parte.strip() != ""]
     if not partes:
         raise ValueError("Introduce al menos un coeficiente.")
@@ -185,11 +161,6 @@ def parsear_coeficientes(texto: str) -> list[float]:
 
 
 def generar_polinomios_aleatorios() -> tuple[str, str]:
-    """
-    Genera cadenas de coeficientes para P(x) y Q(x):
-    - P(x): grado entre 1 y 5
-    - Q(x): grado entre 1 y 6
-    """
     grado_p = random.randint(1, 5)
     grado_q = random.randint(1, 6)
     rango_coef = list(range(-5, 10))
@@ -213,7 +184,6 @@ def generar_polinomios_aleatorios() -> tuple[str, str]:
 
 
 def cargar_nuevo_ejercicio() -> None:
-    """Genera polinomios nuevos y limpia el intento anterior (usado como callback)."""
     nuevo_p, nuevo_q = generar_polinomios_aleatorios()
     st.session_state.p_texto = nuevo_p
     st.session_state.q_texto = nuevo_q
@@ -227,12 +197,6 @@ def renderizar_cuadricula_html(
     q_coeffs: list[float],
     tabla_qp: list[list[float]],
 ) -> str:
-    """
-    Renderiza la cuadrícula con:
-    - Coeficientes de P en azul en columna a la izquierda.
-    - Coeficientes de Q en rojo en fila encima de la tabla.
-    - Columnas compactas y fuente grande para facilitar seguir las diagonales.
-    """
     grad_p_max = len(p_coeffs) - 1
     grad_q_max = len(q_coeffs) - 1
 
@@ -339,7 +303,6 @@ def renderizar_cuadricula_html(
 
 
 def renderizar_fila_coeficientes_html(coeffs: list[float]) -> str:
-    """Muestra los coeficientes resultantes en fila horizontal, sin corchetes."""
     celdas = "".join(
         f'<td class="celda-coef-final">{formatear_numero(c)}</td>' for c in coeffs
     )
@@ -369,7 +332,6 @@ def renderizar_fila_coeficientes_html(coeffs: list[float]) -> str:
 st.markdown(
     """
     <style>
-        /* Salto de página automático antes de cada título de nivel 1 */
         h1 {
             break-before: page !important;
             page-break-before: always !important;
@@ -564,3 +526,77 @@ try:
 
         if st.session_state.comprobado:
             try:
+                intento_vals = parsear_coeficientes(st.session_state.intento_texto)
+                if len(intento_vals) != len(coef_finales):
+                    st.warning(
+                        f"Has introducido {len(intento_vals)} coeficientes y se esperaban "
+                        f"{len(coef_finales)} (uno por cada grado de x^{grado_producto} a 1)."
+                    )
+                else:
+                    coincidencias = [
+                        abs(a - b) < 1e-6 for a, b in zip(intento_vals, coef_finales)
+                    ]
+                    num_aciertos = sum(coincidencias)
+
+                    if all(coincidencias):
+                        st.success(
+                            f"¡Excelente! Has acertado los {len(coef_finales)} coeficientes."
+                        )
+                    else:
+                        st.error(
+                            f"Has acertado {num_aciertos} de {len(coef_finales)} coeficientes. "
+                            "Revisa el desglose de diagonales:"
+                        )
+                        for idx, (es_ok, est_val, real_val) in enumerate(
+                            zip(coincidencias, intento_vals, coef_finales)
+                        ):
+                            grado_pos = grado_producto - idx
+                            nombre_pos = (
+                                "término independiente"
+                                if grado_pos == 0
+                                else f"x^{grado_pos}"
+                            )
+                            if es_ok:
+                                st.write(
+                                    f"- **{nombre_pos}:** correcto ({formatear_numero(real_val)})"
+                                )
+                            else:
+                                st.write(
+                                    f"- **{nombre_pos}:** pusiste `{formatear_numero(est_val)}` "
+                                    f"y toca `{formatear_numero(real_val)}`"
+                                )
+
+                mostrar_solucion = True
+            except ValueError as err_intento:
+                st.warning(f"No he podido leer tu intento: {err_intento}")
+
+    if mostrar_solucion:
+        st.subheader("Suma en diagonal para hallar cada coeficiente")
+        st.caption(
+            "Cada diagonal agrupa los productos del mismo grado, empezando por el grado mayor y bajando hasta el término independiente."
+        )
+
+        diagonales = obtener_sumas_diagonales(tabla_qp)
+        for idx_diag, (grado_actual, valores_diag, suma_diag) in enumerate(diagonales):
+            etiqueta_coef = etiqueta_coeficiente_grado(
+                grado_actual, es_mayor=(idx_diag == 0)
+            )
+            expresion_diag = formatear_expresion_suma(valores_diag, suma_diag)
+            st.markdown(
+                f"<p style='font-size:1.15rem;'><strong>{etiqueta_coef}:</strong> {expresion_diag}</p>",
+                unsafe_allow_html=True,
+            )
+
+        st.subheader("Resultado")
+        st.latex(f"P(x) \\cdot Q(x) = {formatear_polinomio(coef_finales)}")
+        st.markdown(
+            "<p style='font-size:1.15rem;'><strong>Coeficientes resultantes (de mayor a menor grado):</strong></p>",
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            renderizar_fila_coeficientes_html(coef_limpios),
+            unsafe_allow_html=True,
+        )
+
+except ValueError as err:
+    st.error(f"Revisa los coeficientes introducidos: {err}")
