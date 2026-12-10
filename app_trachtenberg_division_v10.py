@@ -516,7 +516,7 @@ with tab_division:
                         rf"Busca en la tabla del **{divisor}** el mayor resultado $\le$ **{p_actual['actual']}**."
                     )
 
-            st.markdown("**División en marcha:**")
+st.markdown("**División en marcha:**")
             escalera_txt = construir_escalera_texto(
                 dividendo,
                 pasos[: paso_idx - 1],
@@ -524,4 +524,48 @@ with tab_division:
                 False,
                 False,
             )
-            st
+            st.code(escalera_txt, language="text")
+
+        else:
+            # 1. Explicación del paso actual
+            if p_actual["es_ultimo"]:
+                texto_siguiente = (
+                    f"Ya no quedan más cifras por bajar. El resto final es **{p_actual['diferencia']}**."
+                )
+            else:
+                siguiente_num = int(str(p_actual["diferencia"]) + p_actual["siguiente_digito"])
+                texto_siguiente = (
+                    f"Bajamos la siguiente cifra (**{p_actual['siguiente_digito']}**) y formamos el **{siguiente_num}**."
+                )
+
+            st.markdown(
+                f"""
+                <div class="paso-box">
+                    <strong>1. Buscamos en la tabla del {divisor}:</strong> el mayor resultado que no pasa de 
+                    <strong>{p_actual['actual']}</strong> es <strong>{p_actual['max_mult']}</strong> 
+                    (<code>{p_actual['cifra_coc']} × {divisor}</code>). Escribimos <strong>{p_actual['cifra_coc']}</strong> en el cociente.<br>
+                    <strong>2. Restamos:</strong> <code>{p_actual['actual']} − {p_actual['max_mult']} = {p_actual['diferencia']}</code>.<br>
+                    <strong>3. Siguiente paso:</strong> {texto_siguiente}
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            # 2. Escalera actualizada con la resta y el resto si es el último paso
+            st.markdown("**División en marcha:**")
+            escalera_txt = construir_escalera_texto(
+                dividendo,
+                pasos[: paso_idx - 1],
+                p_actual,
+                True,
+                p_actual["es_ultimo"],
+            )
+            st.code(escalera_txt, language="text")
+
+            # 3. Resumen final al completar todos los pasos
+            if p_actual["es_ultimo"]:
+                st.success(
+                    f"🎉 **¡División terminada!**  \n"
+                    f"**{dividendo} ÷ {divisor}** da un cociente de **{cociente_final}** y un resto de **{resto_final}**  \n"
+                    f"*(Comprobación: `{divisor} × {cociente_final} + {resto_final} = {dividendo}`)*"
+                )
