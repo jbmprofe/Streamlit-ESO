@@ -516,7 +516,7 @@ with tab_division:
                         rf"Busca en la tabla del **{divisor}** el mayor resultado $\le$ **{p_actual['actual']}**."
                     )
 
-st.markdown("**División en marcha:**")
+            st.markdown("**División en marcha:**")
             escalera_txt = construir_escalera_texto(
                 dividendo,
                 pasos[: paso_idx - 1],
