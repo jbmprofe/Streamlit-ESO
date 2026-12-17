@@ -530,7 +530,7 @@ with tab_division:
             # 1. Explicación del paso actual
             if p_actual["es_ultimo"]:
                 texto_siguiente = (
-                    f"Ya no quedan más cifras por bajar. El resto final es **{p_actual['diferencia']}**."
+                    f"Ya no quedan más cifras por bajar. El resto final es **{resto_final}**."
                 )
             else:
                 siguiente_num = int(str(p_actual["diferencia"]) + p_actual["siguiente_digito"])
