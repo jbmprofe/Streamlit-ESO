@@ -62,12 +62,13 @@ st.markdown(
         }
         .paso-box {
             background-color: #f4f7fb;
+            color: #0f172a !important;
             border-left: 5px solid #2b6cb0;
-            padding: 11px 14px;
+            padding: 13px 16px;
             border-radius: 8px;
             margin-bottom: 10px;
-            font-size: 1.08rem;
-            line-height: 1.42;
+            font-size: 1.12rem;
+            line-height: 1.5;
         }
         .cociente-panel {
             background-color: #e6fffa;
@@ -80,43 +81,52 @@ st.markdown(
         .cociente-titulo {
             font-size: 0.9rem;
             font-weight: 600;
-            color: #234e52;
+            color: #234e52 !important;
             margin-bottom: 2px;
         }
         .cociente-valor {
-            font-size: 1.45rem;
+            font-size: 1.5rem;
             font-weight: 700;
-            color: #1d4044;
+            color: #1d4044 !important;
             letter-spacing: 0.04em;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
         }
         .tabla-mono-box {
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #0f172a !important;
+            border: 2px solid #94a3b8;
             border-radius: 8px;
-            padding: 8px 11px;
+            padding: 10px 14px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-            font-size: 1.08rem;
-            line-height: 1.42;
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.5;
         }
         .tabla-fila {
-            padding: 1px 5px;
+            padding: 2px 6px;
             border-radius: 4px;
+            border-bottom: 1px solid #e2e8f0;
             white-space: nowrap;
+            color: #0f172a !important;
+        }
+        .tabla-fila:last-child {
+            border-bottom: none;
         }
         .tabla-fila-elegida {
             background-color: #dcfce7;
             border-left: 4px solid #16a34a;
-            font-weight: 700;
-            color: #14532d;
+            font-weight: 800;
+            color: #14532d !important;
         }
         .tabla-nota-cero {
             font-size: 0.88rem;
-            color: #64748b;
+            color: #475569 !important;
             font-style: italic;
+            font-weight: 400;
         }
         .guia-tabla-box {
             background-color: #f8fafc;
+            color: #0f172a !important;
             border: 1px solid #cbd5e1;
             border-left: 5px solid #0f766e;
             border-radius: 10px;
@@ -128,10 +138,25 @@ st.markdown(
             font-size: 1.02rem !important;
         }
         div[data-testid="stCodeBlock"] pre {
-            padding: 9px 12px !important;
+            padding: 10px 14px !important;
             margin-bottom: 0.4rem !important;
-            font-size: 1.02rem !important;
-            line-height: 1.32 !important;
+            font-size: 1.08rem !important;
+            line-height: 1.38 !important;
+        }
+
+        /* --- Código de colores didáctico --- */
+        .num-dividendo {
+            color: #1d4ed8;
+            font-weight: 800;
+        }
+        .num-cociente {
+            color: #15803d;
+            font-weight: 800;
+        }
+        .num-resto {
+            color: #dc2626;
+            font-weight: 800;
+            font-size: 1.15em;
         }
 
         /* --- Pestañas más grandes y claras --- */
@@ -293,9 +318,13 @@ def construir_escalera_texto(
             pos_ini_sub = pos_fin_sub - ancho_sub
             lineas.append((" " * max(0, pos_ini_sub)) + ("─" * ancho_sub))
 
-    if mostrar_resto_final and pasos_anteriores:
-        resto = pasos_anteriores[-1]["diferencia"]
-        lineas.append(f"{alinear(resto, total_cols)}   <-- Resto final")
+    if mostrar_resto_final:
+        if paso_actual is not None and incluir_resta_actual:
+            resto = paso_actual["diferencia"]
+            lineas.append(f"{alinear(resto, total_cols)}   <-- Resto final")
+        elif pasos_anteriores:
+            resto = pasos_anteriores[-1]["diferencia"]
+            lineas.append(f"{alinear(resto, total_cols)}   <-- Resto final")
 
     return "\n".join(lineas)
 
@@ -498,6 +527,7 @@ with tab_division:
                 if st.button("Comprobar", use_container_width=True, key="btn_comprobar"):
                     if intento == p_actual["cifra_coc"]:
                         st.session_state.intento_comprobado = True
+                        st.toast("¡Bien hecho! Mira ahora cómo queda la resta.", icon="🎉")
                         st.rerun()
                     elif intento < p_actual["cifra_coc"]:
                         st.info(
@@ -527,23 +557,25 @@ with tab_division:
             st.code(escalera_txt, language="text")
 
         else:
-            # 1. Explicación del paso actual
+            # 1. Explicación del paso actual (con HTML puro y código de colores)
             if p_actual["es_ultimo"]:
                 texto_siguiente = (
-                    f"Ya no quedan más cifras por bajar. El resto final es **{resto_final}**."
+                    f'Ya no quedan más cifras por bajar. El resto final es '
+                    f'<span class="num-resto">{resto_final}</span>.'
                 )
             else:
                 siguiente_num = int(str(p_actual["diferencia"]) + p_actual["siguiente_digito"])
                 texto_siguiente = (
-                    f"Bajamos la siguiente cifra (**{p_actual['siguiente_digito']}**) y formamos el **{siguiente_num}**."
+                    f'Bajamos la siguiente cifra (<strong>{p_actual["siguiente_digito"]}</strong>) '
+                    f'y formamos el <span class="num-dividendo">{siguiente_num}</span>.'
                 )
 
             st.markdown(
                 f"""
                 <div class="paso-box">
                     <strong>1. Buscamos en la tabla del {divisor}:</strong> el mayor resultado que no pasa de 
-                    <strong>{p_actual['actual']}</strong> es <strong>{p_actual['max_mult']}</strong> 
-                    (<code>{p_actual['cifra_coc']} × {divisor}</code>). Escribimos <strong>{p_actual['cifra_coc']}</strong> en el cociente.<br>
+                    <span class="num-dividendo">{p_actual['actual']}</span> es <strong>{p_actual['max_mult']}</strong> 
+                    (<code>{p_actual['cifra_coc']} × {divisor}</code>). Escribimos <span class="num-cociente">{p_actual['cifra_coc']}</span> en el cociente.<br>
                     <strong>2. Restamos:</strong> <code>{p_actual['actual']} − {p_actual['max_mult']} = {p_actual['diferencia']}</code>.<br>
                     <strong>3. Siguiente paso:</strong> {texto_siguiente}
                 </div>
