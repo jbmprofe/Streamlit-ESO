@@ -166,9 +166,11 @@ with col_titulo:
         unsafe_allow_html=True,
     )
     st.markdown(
-        '<p style="margin-top: 4px; color: #475569; font-size: 1.15rem;">Explora, comprende y resuelve paso a paso $ax^2 + bx + c = 0$</p>',
-        unsafe_allow_html=True,
-    )
+            '<p style="margin-top: 4px; color: #475569; font-size: 1.15rem;">'
+            'Explora, comprende y resuelve paso a paso <i>ax</i><sup>2</sup> + <i>bx</i> + <i>c</i> = 0'
+            '</p>',
+            unsafe_allow_html=True,
+        )
 
 st.divider()
 
