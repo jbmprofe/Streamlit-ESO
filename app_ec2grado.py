@@ -159,6 +159,7 @@ st.markdown(
 col_logo, col_titulo = st.columns([1.2, 3.8], vertical_alignment="center")
 with col_logo:
     st.image("img/logo_newton-salas.jpg", width=160)
+    st.markdown("![Visitas](https://visitor-badge.laobi.icu/badge?page_id=app_ec2grado)")
 with col_titulo:
     st.markdown(
         '<h1 style="margin-bottom: 0; color: #1e3a8a; font-size: 2.35rem;">Ecuación de segundo grado</h1>',
