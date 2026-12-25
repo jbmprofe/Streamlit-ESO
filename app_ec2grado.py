@@ -24,7 +24,7 @@ st.markdown(
 
     /* Aumentar ligeramente el tamaño de los textos generales */
     .stMarkdown p {
-        font-size: 1.08rem;
+        font-size: 1.15rem;
     }
 
     /* Etiquetas y campos de entrada a=, b=, c= */
@@ -194,7 +194,6 @@ if a == 0:
 radicando = b**2 - 4 * a * c
 vertice_x = -b / (2 * a)
 vertice_y = a * vertice_x**2 + b * vertice_x + c
-
 # Clasificación de soluciones y cálculo del rango horizontal
 if radicando < 0:
     x_min, x_max = vertice_x - 5, vertice_x + 5
@@ -211,7 +210,40 @@ else:
     soluciones = sorted([x1, x2])
 
 ecuacion = f"y = {a:g}x² {'+' if b >= 0 else '-'} {abs(b):g}x {'+' if c >= 0 else '-'} {abs(c):g}"
+ecuacion_latex = (
+    f"{a:g}x^2 {'+' if b >= 0 else '-'} {abs(b):g}x {'+' if c >= 0 else '-'} {abs(c):g} = 0"
+)
 
+# Formato con paréntesis para números negativos en LaTeX
+b_txt = f"({b:g})" if b < 0 else f"{b:g}"
+a_txt = f"({a:g})" if a < 0 else f"{a:g}"
+c_txt = f"({c:g})" if c < 0 else f"{c:g}"
+
+with st.container(border=True):
+    st.markdown(f"**Ecuación:** ${ecuacion_latex}$")
+    st.markdown(
+        f"**Calculamos el discriminante:** "
+        f"$D = b^2 - 4ac = {b_txt}^2 - 4 \\cdot {a_txt} \\cdot {c_txt} = {radicando:.4g}$"
+    )
+
+    if a > 0:
+        tipo_extremo = "Mínimo"
+        st.markdown(
+            f"Como $a = {a:g} > 0$, la curva tiene un **punto mínimo** y las ramas hacia arriba.\n\n"
+            f"- Coordenada $x$ del mínimo: "
+            f"$x = \\frac{{-b}}{{2a}} = \\frac{{-({b:g})}}{{2 \\cdot {a_txt}}} = {vertice_x:.2f}$\n"
+            f"- Coordenada $y$ del mínimo: "
+            f"$y = {vertice_y:.2f}$"
+        )
+    else:
+        tipo_extremo = "Máximo"
+        st.markdown(
+            f"Como $a = {a:g} < 0$, la curva tiene un **punto máximo** y las ramas hacia abajo.\n\n"
+            f"- Coordenada $x$ del máximo: "
+            f"$x = \\frac{{-b}}{{2a}} = \\frac{{-({b:g})}}{{2 \\cdot {a_txt}}} = {vertice_x:.2f}$\n"
+            f"- Coordenada $y$ del máximo: "
+            f"$y = {vertice_y:.2f}$"
+        )
 # ==============================================================================
 # RESUMEN DE RESULTADOS (ANÁLISIS ALGEBRAICO)
 # ==============================================================================
@@ -220,7 +252,7 @@ m1, m2, m3 = st.columns(3)
 with m1, st.container(border=True):
     st.metric("Discriminante (b² - 4ac)", f"{radicando:.4g}")
 with m2, st.container(border=True):
-    st.metric("Vértice", f"({vertice_x:.2f}, {vertice_y:.2f})")
+    st.metric(tipo_extremo, f"({vertice_x:.2f}, {vertice_y:.2f})")
 with m3, st.container(border=True):
     if len(soluciones) == 0:
         st.metric("Soluciones reales", "Ninguna")
