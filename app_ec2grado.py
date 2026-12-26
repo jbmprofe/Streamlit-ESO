@@ -10,17 +10,31 @@ st.set_page_config(
     layout="centered"
 )
 
-# ==============================================================================
-# ESTILOS CSS PERSONALIZADOS (Accesibilidad, tamaños grandes y pestañas de color)
-# ==============================================================================
 st.markdown(
     """
     <style>
+    /* ==========================================================================
+       IMPORTAR FUENTES DE GOOGLE FONTS
+       (Para usar Lexend, cambia Atkinson+Hyperlegible+Next por Lexend)
+       ========================================================================== */
+    @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=Roboto+Mono:wght@400;600&display=swap');
+
+    /* Aplicar la fuente general sin tocar las fórmulas matemáticas de KaTeX */
+    html, body, .stApp, .stMarkdown, button, input, label,
+    [data-testid="stMetric"], [data-testid="stNumberInput"] {
+        font-family: 'Atkinson Hyperlegible Next', sans-serif !important;
+    }
+
+    /* Fuente monoespaciada para código */
+    code, pre, [data-testid="stCode"] code, [data-testid="stCode"] pre {
+        font-family: 'Roboto Mono', monospace !important;
+    }
+
     /* CSS para dejar un margen lateral cómodo y elegante */
     .block-container {
-            max-width: 1150px;
-            padding-top: 2rem;
-        }
+        max-width: 1150px;
+        padding-top: 2rem;
+    }
 
     /* Aumentar ligeramente el tamaño de los textos generales */
     .stMarkdown p {
@@ -38,7 +52,7 @@ st.markdown(
         font-weight: 600 !important;
     }
 
-    /* Etiquetas de las métricas (Discriminante, Vértice, Soluciones) */
+    /* Etiquetas de las métricas (Discriminante, Mínimo/Máximo, Soluciones) */
     [data-testid="stMetricLabel"] p {
         font-size: 1.15rem !important;
         font-weight: 700 !important;
@@ -148,6 +162,19 @@ st.markdown(
         font-size: 1.2rem;
         font-weight: 600;
     }
+    /* Cambiar la fuente de letras y números dentro de KaTeX */
+        .katex .mord,
+        .katex .mbin,
+        .katex .mrel,
+        .katex .mpunct,
+        .katex .text {
+            font-family: 'Atkinson Hyperlegible Next', sans-serif !important;
+        }
+
+    /* Ajustar ligeramente el tamaño de las fórmulas para igualarlo al texto */
+        .katex {
+            font-size: 1.05em !important;
+        }
     </style>
     """,
     unsafe_allow_html=True,
