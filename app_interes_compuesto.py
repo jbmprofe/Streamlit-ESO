@@ -190,3 +190,10 @@ ax.set_ylabel('Cantidad de dinero (€)', fontsize=11)
 
 ax.set_ylim(0, max(capital_evolucion) * 1.15)
 ax.set_xlim(0, n_periodos_totales)
+
+ax.set_ylim(0, max(capital_evolucion) * 1.15)
+ax.set_xlim(0, n_periodos_totales)
+ax.legend()
+ax.grid(True, linestyle='--', alpha=0.5)
+
+st.pyplot(fig)
